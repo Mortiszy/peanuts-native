@@ -6,18 +6,17 @@ Update `v131072` (display version 1.0.3), Nintendo SDK 9.3.1, Firaxis's Unreal E
 
 ## Status
 
-**Provisional.** Plays from the title through the tutorial and the first missions, with saves and loads, on Turnip and on the system driver.
+**Provisional.** Plays from the title through the tutorial mission and a later mission, with saves and loads, on Turnip and on the system driver. Both runs below are of this branch's head build (`f76ecfec`), with its pack (inputs `fd494eccd2d3`).
 
-- **Turnip T31v2 (2026-12-19, from a fresh pipeline cache):** 12 minutes from the title through a mission, with saves and loads, no crash. At the 30 cap: 29.8 fps median, frame time p50 33.55 ms, p95 33.7 ms, game at 0.98 of real time; footprint up to 2.94 GB, GPU memory up to 1.28 GB, thermal status 0, SoC peak 82 C.
-- **System driver (2026-12-19):** title, a save loaded and a mission, no crash, no missing shader; uncapped (the build ran had no working cap, see Frame rate) 41 to 54 fps in the mission with the GPU busy 13 to 17 ms a frame.
-- **Turnip T30 (2026-12-19):** the same, uncapped 44 to 59 fps in the mission with the GPU busy 8 to 10 ms a frame.
-- Every run: 8 `[RED]` lines at a mission's load, one shader reading two textures the replay has no view of (see Open); no `not in the shader library` line.
+- **Turnip, PurpleVK 26.3.0-devel (2026-12-19, handheld, from a fresh pipeline cache):** 10 minutes: the title, most of the tutorial mission, then a save of a later mission loaded in the last minute; no crash, stopped from the app. Every cap measured in the tutorial mission (see Frame rate). At the 30 default: 29.8 fps median, frame time p50 33.55 ms, p95 33.8 ms, game at 0.98 of real time. Footprint up to 2.82 GB, GPU memory up to 1.18 GB, thermal status 0, SoC peak 73 C, 4.5 W on average.
+- **System driver (2026-12-19, handheld):** 2 minutes: the title and a save of a later mission; no crash. At the 30 cap 29.8 fps; at the 60 cap 35 to 51 fps in the mission (about 20 in its dense two-storey area), GPU busy 10.5 to 17 ms a frame. Footprint up to 1.99 GB, thermal status 0, SoC peak 73 C.
+- Both: 8 `[RED]` lines at a mission's load, one shader reading two textures the replay has no view of (see Open); no `not in the shader library` line, no low-memory kill.
 
 ## Tested on
 
 - AYN Thor: QCS8550 (Adreno 740), 12 GB, Android 13.
-- Turnip: PurpleVK 27.0.0-devel (`git-4679de8e41`, driver ID 18) and PurpleVK 26.3.0-devel (`git-62ac221a33`), through `DM_VK_DRIVER`.
-- System driver: Qualcomm Adreno Vulkan driver, Vulkan 1.3.128 (build `69e13475cb`).
+- Turnip: PurpleVK 26.3.0-devel (`git-62ac221a33`, driver ID 18, driver version `0x6802063`), through `DM_VK_DRIVER`.
+- System driver: Qualcomm Adreno Vulkan driver 676.53, Vulkan 1.3.128 (build `69e13475cb`).
 
 ## Builds
 
@@ -30,17 +29,17 @@ The base game alone (`v0`) runs only its tutorial, which it does not let the pla
 
 ## Frame rate
 
-Display pacing (`fps_limit_present 1`), default cap 30 (`fps_limit 30`). With display pacing the game clock moves one cap step a frame, so a cap the phone holds keeps the game at real time and a cap it misses slows the game. Measured on Turnip T31v2, docked and handheld, in the menus and a mission (game speed from the sound's pace against real time):
+Display pacing (`fps_limit_present 1`), default cap 30 (`fps_limit 30`). The game clock moves one cap step a frame, so a cap the phone holds keeps the game at real time and a cap it misses slows the game. Turnip, handheld, in the tutorial mission (game speed from the sound's pace against real time; frame times from the host's 300-frame windows):
 
-| Cap | fps (median) | GPU busy p50 | Game speed |
-|---|---|---|---|
-| 20 | 19.9 | 22.0 ms | 0.99 |
-| 30 | 29.8 | 19 to 21 ms | 0.98 |
-| 40 | 30.3 | 18.1 ms | 0.65 |
-| 45 | 37 to 41.5 | 16 to 18 ms | 0.79 to 0.96 |
-| 60 | 37 to 43 | 16 to 18 ms | 0.63 to 0.74 |
+| Cap | fps (median) | Frame time p50 / p95 | GPU busy p50 | Game speed |
+|---|---|---|---|---|
+| 20 | 19.9 | 41.9 / 50.5 ms | 10.1 ms | 0.99 |
+| 30 | 29.8 | 33.5 / 33.8 ms | 10.1 to 10.9 ms | 0.98 to 1.02 |
+| 40 | 40.0 | 25.0 / 25.1 ms | 8.2 ms | 1.01 |
+| 45 | 45.0 to 46.8 | 22.2 / 22.3 ms | 6.3 to 6.8 ms | 1.00 |
+| 60 | 54.4 to 58.5 | 16.8 / 18.9 to 20.1 ms | 6.4 to 7.0 ms | 0.89 to 0.98 |
 
-Game owned keeps the game's own pacing: 31 to 39 fps docked and about 57 fps handheld in a mission. Menus and the base reach 60; cutscenes stay at 30. `thermal_cap 1`: uncapped, the CPU ran at 80 to 83 C. A profile `fps_modes` row (native engine modes) is not usable: this `main` has neither a frame step nor an engine limit the host writes, and with it the host logs `present cap 30 fps not applied`.
+A later mission is heavier: on the system driver at the 60 cap it ran 35 to 51 fps and the game 0.63 to 0.86 of real time, so caps above 30 hold only where the scene is light. The startup's videos and loading screens present at 30 whatever the cap. `thermal_cap 1`: the uncapped game ran the CPU at 80 to 83 C. A profile `fps_modes` row (native engine modes) is not usable: this `main` has neither a frame step nor an engine limit the host writes, and with it the host logs `present cap 30 fps not applied`.
 
 ## Shaders
 
@@ -55,8 +54,9 @@ Game owned keeps the game's own pacing: 31 to 39 fps docked and about 57 fps han
 
 ## Open
 
-- One crash, once, in the hangar before the first mission's launch: `SIGSEGV` reading `0xffffffff` at `main+0xd09a0c` (`lr` `main+0xceb2b8`) on the rendering thread, 141 s into the run. It did not come back in four later runs through the same screen.
+- One crash, once, with an earlier build, in the hangar before the first mission's launch: `SIGSEGV` reading `0xffffffff` at `main+0xd09a0c` (`lr` `main+0xceb2b8`) on the rendering thread, 141 s into the run. It did not come back in the later runs through the same screen.
 - 8 `[RED]` lines at each mission's load: shader `e27dd7ace42ec759`'s bindings 2 and 3 read two texture IDs with no view of shape 0x1, so they read as unbound. Nothing wrong was seen on screen.
+- Caps above 30 in a dense mission: measured only on the system driver at 60 (game below real time); not on Turnip, and not docked with the head build.
 - The memory rows are the survey's guess.
 - War of the Chosen (program 2): not in this `.nup` and no profile.
 - The DLC (the update's add-on content) was not tested.
