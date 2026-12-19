@@ -6,11 +6,13 @@ Update `v327680` (display version 1.0.5) with both story add-ons, Peril on Gorgo
 
 ## Status
 
-**Provisional.** Plays from a new game through character creation, the opening cinematics and the landing into Emerald Vale with player control, walking and a fight, on Turnip; on Qualcomm's driver with push descriptors off it loads that save and plays. The runs are of the host build `5b779348` with this profile's tables and pack (shader chain `077302b21a05`); this profile's frame-rate and graphics rows were written after them (see Open).
+**Provisional.** Plays from a new game through character creation, the opening cinematics and the landing into Emerald Vale with player control, walking and a fight, on Turnip; on Qualcomm's driver with push descriptors off it loads that save and plays. The long runs are of the host build `5b779348` with this profile's tables and pack (shader chain `077302b21a05`), before its frame-rate and graphics rows; two short runs of this branch's head build (`6623a553`), with the rows, confirm them.
 
 - **Turnip, PurpleVK 26.3.0-devel (2026-12-19, handheld, from a fresh pipeline cache):** 27 minutes: the title, a new game (difficulty, subtitles, character creation), the opening cinematic, the landing, then about 15 minutes in Emerald Vale with walking, the camera and a fight; no crash, stopped from the app. Every cap measured (see Frame rate). At the 30 cap: 29.8 fps median, frame time p50 33.55 ms, p95 35.4 ms. Footprint up to 2.88 GB, GPU memory up to 1.27 GB, thermal status 0, SoC peak 71 C. 865 pipelines made in the run.
 - **Qualcomm's driver 676.53, push descriptors on (2026-12-19, from a fresh pipeline cache):** the title, a new game and character creation at 29.8 fps; the character's face was drawn with blocky patches of light (right on Turnip); then a `SIGSEGV` in the driver at the first level's load (see Open).
 - **Qualcomm's driver 676.53, push descriptors off (`DM_VK_PUSH_DESC=0`, 2026-12-19):** 12 minutes: the title, the Turnip run's save loaded, then 10 minutes in Emerald Vale with walking and the camera swept across Hawthorne's ship; no crash, stopped from the app. At the 30 cap 29.8 fps, GPU busy about 23 ms a frame and replay recording about 25 ms (Turnip: 7 and 11). At the 60 cap 45 to 59 fps while sweeping across the ship (frame time p50 16.7 to 22.7 ms, p95 17.6 to 31.4 ms). Footprint up to 2.24 GB, thermal status 0, SoC peak 75 C.
+- **Head build `6623a553`, Turnip (2026-12-19):** 4 minutes from the title to the save in Emerald Vale, walking and the camera; no crash; the launcher shows Turnip as recommended.
+- **Head build `6623a553`, Qualcomm's driver (2026-12-19, 30 cap):** 4 minutes, the same route; the profile's row turned push descriptors off (`DM_VK_PUSH_DESC=0 because … the profile's push_desc_qcom_old off`), no crash, 29.8 fps median, SoC peak 64 C. The trees' foliage was drawn broken (see Open).
 - All runs: no `not in the shader library` line, no low-memory kill.
 
 ## Tested on
@@ -54,9 +56,8 @@ The 60 cap held in the field and in a fight, but warms the phone more than 30. C
 
 ## Open
 
-- **This profile's frame-rate and graphics rows were not run as written.** `fps_target 30` is the cap the Turnip run used from the launcher, and `push_desc_qcom_old off` is what `DM_VK_PUSH_DESC=0` set in the Qualcomm run; neither was run from the profile itself.
 - **Qualcomm's driver 676.53 with push descriptors on:** `SIGSEGV` reading `0xa8` at `vulkan.adreno.so+0x1ed124`, from a host thread, at the first level's load after the opening cinematic, with descriptor writes one thread at a time (`DM_VK_DESC_LOCK` on, 47,782 writes through the lock); the same address as TRIANGLE STRATEGY's crash ([Push descriptors corrupt deferred UBO updates inside a render pass on Qualcomm's driver](../../peanuts-docs/reference/rendering.md#push-descriptors-corrupt-deferred-ubo-updates-inside-a-render-pass-on-qualcomms-driver-android)). So for this game the lock alone did not stop it. With push descriptors off the level loaded and played 10 minutes with no crash. One run each.
-- **Qualcomm's driver, blocky light:** with push descriptors on the character's face in character creation was drawn with blocky patches of light; with them off, red blocky patches were seen once on the rocks by Hawthorne's ship. Turnip drew the face right; that spot was not compared on Turnip.
+- **Qualcomm's driver draws wrong, so the launcher suggests Turnip:** with push descriptors on, the character's face in character creation had blocky patches of light; with them off, red blocky patches on the rocks by Hawthorne's ship, and the trees' foliage in Emerald Vale broken into blotches with pieces missing. Turnip drew the face, those rocks and those trees right.
 - **The movie after the opening cinematic stays black on Turnip:** the third movie (after the cinematic's 1,923 frames) started, its decoder went idle, and the screen stayed black with no `Stop` for minutes; holding A skipped it and the level loaded. On Qualcomm's driver the same movie stopped by itself after 16 frames.
 - **Caps 40 and 45** run at about 60 fps (see Frame rate).
 - The memory rows are the survey's guess.
