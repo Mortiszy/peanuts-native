@@ -55,6 +55,7 @@ A later mission is heavier: on the system driver at the 60 cap it ran 35 to 51 f
 ## Open
 
 - One crash, once, with an earlier build, in the hangar before the first mission's launch: `SIGSEGV` reading `0xffffffff` at `main+0xd09a0c` (`lr` `main+0xceb2b8`) on the rendering thread, 141 s into the run. It did not come back in the later runs through the same screen.
+- One crash, once, in the player's own session (2026-12-19, Turnip, 30 cap): a mission's save was loaded, then about 15 s later a base save over it, and about 11 s after that `SIGSEGV` reading `0x288` at `main+0xda4534` (`lr` `main+0xda450c`). The game's own code, in a loop over units, uses a manager object it looked up and does not check that it is there. Seven loads of one save over another (2026-12-22, on a test build with other engine fixes), one of them the same saves in the same order, did not bring it back; the cause is not known.
 - 8 `[RED]` lines at each mission's load: shader `e27dd7ace42ec759`'s bindings 2 and 3 read two texture IDs with no view of shape 0x1, so they read as unbound. Nothing wrong was seen on screen.
 - Caps above 30 in a dense mission: measured only on the system driver at 60 (game below real time); not on Turnip, and not docked with the head build.
 - The memory rows are the survey's guess.
