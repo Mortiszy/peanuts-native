@@ -41,7 +41,7 @@ The add-ons tested are Peril on Gorgon `v65536` and Murder on Eridanos `v458752`
 | 40, 45 | 59.6 (not held) | 16.8 / 17.9 ms | 6.9 to 7.0 ms |
 | 60 | 59.6 | 16.7 / 20.1 ms (a fight) | 7.1 ms |
 
-The 60 cap held in the field and in a fight, but warms the phone more than 30. Caps 40 and 45 are not held: `rhi.SyncInterval` takes only whole vsyncs, the host leaves the interval to the game, and the game then runs at interval 1, about 60 fps, so writing `t.MaxFPS` does not limit it (see Open). The loading screens and the cinematics present at 30 whatever the cap.
+The 60 cap held in the field and in a fight, but warms the phone more than 30. Caps 40 and 45 are not held: `rhi.SyncInterval` takes only whole vsyncs, the host leaves the interval to the game, and the game then runs at interval 1, about 60 fps, and `t.MaxFPS`, 0 in this game, is not written (see Open). The loading screens and the cinematics present at 30 whatever the cap.
 
 ## Shaders
 
@@ -52,13 +52,12 @@ The 60 cap held in the field and in a fight, but warms the phone more than 30. C
 
 ## Memory
 
-`mem_reserve 0x1028000000` and `mem_alias 0x1000000000` are the survey's guess (on a PC the heap check does not run); `sys_resource 0x4000000` is the NPDM's 64 MB of system resource, `address_space 39` its. Unreal's FMallocBinned3 constructor is inlined into the function that makes the allocator, so the rewriter leaves the game's own allocator in place ([memory.md](../../peanuts-docs/reference/memory.md)). The runs' footprint peaked at 2.88 GB, with no low-memory kill.
+`mem_reserve 0x1028000000` and `mem_alias 0x1000000000` are the Switch's own 64 GB alias region, the size the other 64 GB Unreal profiles use; the runs mapped up to +56.75 GB of it, with no failed reservation; `sys_resource 0x4000000` is the NPDM's 64 MB of system resource, `address_space 39` its. Unreal's FMallocBinned3 constructor is inlined into the function that makes the allocator, so the rewriter leaves the game's own allocator in place ([memory.md](../../peanuts-docs/reference/memory.md)). The runs' footprint peaked at 2.88 GB, with no low-memory kill.
 
 ## Open
 
 - **Qualcomm's driver 676.53 with push descriptors on:** `SIGSEGV` reading `0xa8` at `vulkan.adreno.so+0x1ed124`, from a host thread, at the first level's load after the opening cinematic, with descriptor writes one thread at a time (`DM_VK_DESC_LOCK` on, 47,782 writes through the lock); the same address as TRIANGLE STRATEGY's crash ([Push descriptors corrupt deferred UBO updates inside a render pass on Qualcomm's driver](../../peanuts-docs/reference/rendering.md#push-descriptors-corrupt-deferred-ubo-updates-inside-a-render-pass-on-qualcomms-driver-android)). So for this game the lock alone did not stop it. With push descriptors off the level loaded and played 10 minutes with no crash. One run each.
 - **Qualcomm's driver draws wrong, so the launcher suggests Turnip:** with push descriptors on, the character's face in character creation had blocky patches of light; with them off, red blocky patches on the rocks by Hawthorne's ship, and the trees' foliage in Emerald Vale broken into blotches with pieces missing. Turnip drew the face, those rocks and those trees right.
 - **A story movie stays black after one that played to its end**, on Turnip and on Qualcomm's driver, until A is held to skip it: 3 of the 6 story movies started in two runs, each right after a movie that ran to its end (`Intro_PreCharacterCreation` after the startup movie, `Intro_PhinMonologue` after the opening cinematic); its sound comes from the game, so the voice plays over the black picture. The host's end-of-stream time is the cause ([movies.md](../../peanuts-docs/reference/movies.md)); the engine fix is not in this profile's pull request and has not run on a phone yet.
-- **Caps 40 and 45** run at about 60 fps (see Frame rate).
-- The memory rows are the survey's guess.
+- **Caps 40 and 45** run at about 60 fps (see Frame rate): the game's `t.MaxFPS` is 0, no limit, which the host does not write. The engine fix is not in this profile's pull request and has not run on a phone yet.
 - The add-ons' stories, docked play, and a 60 fps run longer than a few minutes were not tested.
