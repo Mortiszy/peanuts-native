@@ -38,11 +38,11 @@ shader_note	The Outer Worlds shaders (Unreal Engine 4 version 1 shader code arch
 
 # ---- Frame rate ----
 # Unreal Engine: the shared Unreal rule writes rhi.SyncInterval (and t.MaxFPS) for this target; 30 is the Switch rate. Caps 60, 30, 20 and 15 hold,
-# 40 and 45 do not (the game then runs at its own interval 1, about 60 fps): README.md, Frame rate
+# 40 and 45 only with the engine fix that writes a t.MaxFPS of 0 (without it the game runs at its own interval 1, about 60 fps): README.md, Frame rate
 fps_target	30
 
 # ---- Graphics ----
-# PEANUTS: Qualcomm's own driver 676.53 crashed in the driver at the first level's load, and with push descriptors off still draws faces, rocks and foliage wrong (README.md); the launcher suggests Turnip there
+# PEANUTS: Qualcomm's own driver 676.53 crashed in the driver at the first level's load, and with push descriptors off still draws faces and foliage wrong without the engine fix named in README.md; the launcher suggests Turnip there
 recommend	driver.id=8	driver=18
 # Qualcomm's driver before 512.800 (676.53, Adreno 740): with push descriptors on (descriptor writes one thread at a time, DM_VK_DESC_LOCK, on) a SIGSEGV
 # in vulkan.adreno.so+0x1ed124, a read at 0xa8, at the first level's load; with them off (DM_VK_PUSH_DESC=0) the level loaded and played 10 minutes with no
