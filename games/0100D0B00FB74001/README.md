@@ -48,6 +48,16 @@ A later mission is heavier: on the system driver at the 60 cap it ran 35 to 51 f
 - The update recompiled every shader: no key of `v0` is in `v131072` (control words at +0x778, +0x790, +0x794 and +0x7d0 differ). Yet `v131072`'s game asks for 60 of `v0`'s keys right after its start; with only the update's shaders they were missing. The union split of both versions has 65,981 shaders (32,947 of `v0`, 33,034 of `v131072`), and with it no run logged a missing shader.
 - The Android library: 89,432 modules for the 65,981 shaders, every one valid for `spirv-val --target-env vulkan1.3`, 291 MB.
 
+## Rendering
+
+- **Flickering sharp blocks in blurred backgrounds (Turnip).** The Character Pool screen, opened from the main menu, blurs its background. Small tile-shaped blocks stayed sharp and changed from frame to frame. `DM_VK_TU_FLUSHALL` (the option "Blurred background fix") removes them, and the profile recommends it on Turnip with an Adreno 740. Measured in War of the Chosen, the same engine and screen, on the Thor at cap 30: blocks in 7 of 8 frames without it, in 0 of 12 with it; GPU p50 8.4 ms a frame without, 8.9 ms with, 29.8 fps both. Which flush is missing is not known; `DM_VK_BAR_KEEP=0`, `DM_VK_BAR_NARROW=0`, `DM_VK_DEPTH_FEEDBACK_SPLIT=0`, `DM_VK_LRZ_TOUCH=1` and `2`, `DM_VK_DLOOP_KEEP=1` and `DM_VK_OQ_SYSMEM=1` left them.
+
+## Game patch
+
+`patches.tsv` guards one lookup of the game. `main+0xda4400`, which `X2Action_HiddenMovement.GetClosestHumanAndPodLocations` calls in the enemy turn, reads the tactical game's visibility manager and does not check that it is there. Twice in the player's sessions (2026-12-19 and 2026-12-22, Turnip, cap 30) a mission's save was loaded, a base save over it, and 10 to 13 s later the game stopped: `SIGSEGV` reading `0x288` at `main+0xda4534` (`lr` `main+0xda450c`), the manager null. With the guard the function returns its own "none found".
+
+Loading one save over another did not bring the crash back, also from inside an enemy turn, so how the game gets there is not known. It was forced instead (2026-12-22): with the manager's load replaced by a null, the first enemy turn stops at the same address with the same `lr`; with the same null and the guard, six turns' presses run on with no crash. War of the Chosen's `main` has a different function there and no such crash was seen.
+
 ## Memory
 
 `mem_reserve 0x140000000` and `mem_alias 0x118000000` are the survey's guess (on a PC the heap check does not run); `sys_resource 0x1000000` is the NPDM's 16 MB of system resource, `address_space 39` its. The runs' footprint peaked at 2.94 GB, with no low-memory kill.
@@ -55,9 +65,7 @@ A later mission is heavier: on the system driver at the 60 cap it ran 35 to 51 f
 ## Open
 
 - One crash, once, with an earlier build, in the hangar before the first mission's launch: `SIGSEGV` reading `0xffffffff` at `main+0xd09a0c` (`lr` `main+0xceb2b8`) on the rendering thread, 141 s into the run. It did not come back in the later runs through the same screen.
-- One crash, once, in the player's own session (2026-12-19, Turnip, 30 cap): a mission's save was loaded, then about 15 s later a base save over it, and about 11 s after that `SIGSEGV` reading `0x288` at `main+0xda4534` (`lr` `main+0xda450c`). The game's own code, in a loop over units, uses a manager object it looked up and does not check that it is there. Seven loads of one save over another (2026-12-22, on a test build with other engine fixes), one of them the same saves in the same order, did not bring it back; the cause is not known.
 - 8 `[RED]` lines at each mission's load: shader `e27dd7ace42ec759`'s bindings 2 and 3 read two texture IDs with no view of shape 0x1, so they read as unbound. Nothing wrong was seen on screen.
 - Caps above 30 in a dense mission: measured only on the system driver at 60 (game below real time); not on Turnip, and not docked with the head build.
 - The memory rows are the survey's guess.
-- War of the Chosen (program 2): not in this `.nup` and no profile.
 - The DLC (the update's add-on content) was not tested.

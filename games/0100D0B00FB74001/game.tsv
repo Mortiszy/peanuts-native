@@ -43,6 +43,12 @@ fps_limit	30
 # the uncapped game ran the Thor's CPU at 80-83 C
 thermal_cap	1
 
+# ---- Graphics options ----
+option	DM_VK_TU_FLUSHALL	Blurred background fix	Flushes the GPU's caches after every draw, so blurred backgrounds (the Character Pool screen) show no flickering sharp blocks. Turnip only. Restart the game to apply.	restart
+# Measured on an AYN Thor (Adreno 740, 0x43050a01) with Turnip T30: README.md, "Rendering"; the same workaround as
+# peanuts-docs/reference/rendering.md, "Decals reading depth that holds only some 16-pixel tiles"
+recommend	driver.id=18,gpu.vendor=0x5143,gpu.device=0x43050a01	option.DM_VK_TU_FLUSHALL=on
+
 # ---- Shader split ----
 shader_groups	/XComGame/=xcomgame
 shader_note	XCOM 2 Collection shaders (Unreal Engine 3 paired shader arrays in UniShaderBuffer-NX64.upk)
